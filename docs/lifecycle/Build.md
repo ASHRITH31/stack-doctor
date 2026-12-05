@@ -7,3 +7,7 @@ Stage 2 uses a verified TLS connection to the selected numeric IP with the origi
 Stage 3 uses RIPEstat [Network Info](https://stat.ripe.net/docs/data-api/api-endpoints/network-info), [AS Overview](https://stat.ripe.net/docs/data-api/api-endpoints/as-overview), [RPKI Validation](https://stat.ripe.net/docs/data-api/api-endpoints/rpki-validation) and [Routing Status](https://stat.ripe.net/docs/data-api/api-endpoints/routing-status). Checked 2026-12-05.
 
 Each distinct resolved address gets an advisory result. The default low-visibility threshold is below half of the full-table RIS peers for the matching address family. This configurable heuristic describes collector observations. Network Info uses snapshots. Cache successful queries in five-minute windows. Each batch allows up to 32 distinct queries and stops starting queries after 15 seconds.
+
+Stage 4 connects DNS, routing context for all addresses, and transport checks against the first address in DNS result order. TCP checks one requested port, defaulting to 443. HTTPS opens a fresh verified connection to that same numeric address. Port 80 checks TCP only. The report keeps raw evidence and a deterministic verdict. A later confirmed failure takes precedence over an earlier advisory. CLI exit codes are 0 for healthy or degraded, 1 for a failed check, and 2 for invalid input.
+
+Run python -m stackdoctor HOST or python -m stackdoctor HOST --json from the checkout.
