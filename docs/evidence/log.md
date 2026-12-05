@@ -30,3 +30,13 @@
 - Rationale: Preserve observations per resolver and address family. Connect to one explicit numeric address to keep the TCP result attributable.
 - Outcome: Nine offline tests passed on Windows with Python 3.11.9. The DNS fixture correction is recorded in the Debug lifecycle note.
 - Stage commit hash: 68d394e
+
+## Stage 2 · TLS and HTTP
+
+- Date: 2026-12-05
+- Request: Continue with the proposed TLS and HTTP checks and deterministic fault tests.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Use verified TLS and the same socket for HTTP so certificate and response evidence refer to the selected IP. Bound the redirect count, response headers, and run time.
+- Outcome: 18 offline tests passed on Python 3.11.9. No live target was probed.
+- Stage commit hash: 2370db1
