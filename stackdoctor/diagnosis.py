@@ -14,7 +14,7 @@ TLS_ACTIONS = {
 }
 
 
-def diagnose(hostname: str, port: int = 443) -> dict:
+def diagnose(hostname: str, port: int = 443, *, approved_ip: str | None = None) -> dict:
     """Check one hostname from this machine, selecting the first DNS address for transport."""
     if not 1 <= port <= 65535:
         raise ValueError("Port must be between 1 and 65535.")
@@ -22,8 +22,10 @@ def diagnose(hostname: str, port: int = 443) -> dict:
     dns = check_dns(name)
     report = dict(hostname=name, port=port, dns=dns, routing=[], tcp=None, https=None)
     if dns["addresses"]:
-        report["routing"] = check_routing(dns["addresses"])
-        address = dns["addresses"][0]
+        if approved_ip is not None and approved_ip not in dns["addresses"]:
+            raise ValueError("The configured demo address did not match DNS.")
+        report["routing"] = check_routing([approved_ip] if approved_ip else dns["addresses"])
+        address = approved_ip or dns["addresses"][0]
         report["tcp"] = check_tcp(address, port)
         if report["tcp"]["outcome"] == "connected" and port != 80:
             report["https"] = check_https(name, address, port)
@@ -90,4 +92,5 @@ def verdict(report: dict) -> dict:
         return result("degraded", layer, message, action, "medium")
     return result("healthy", None, f"The requested checks succeeded at {endpoint}.",
                   "If the issue persists, compare results from the affected network.")
+
 

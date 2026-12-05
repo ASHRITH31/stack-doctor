@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stack Doctor · Diagnostics</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><header><div class="brand"><i aria-hidden="true">≋</i> Stack Doctor</div><span>Network diagnostics</span></header>
+<main><h1>Connection diagnostics</h1>
+<section class="controls"><div class="modes" aria-label="Diagnostic mode"><button id="replay" aria-pressed="true">Saved replay</button><button id="live" aria-pressed="false">Live check</button></div>
+<form><label id="targetLabel" for="target">Replay scenario</label><div class="inputs"><select id="target"></select><button class="primary" id="run">Run replay</button></div></form><p id="message" role="status"></p></section>
+<section id="results" hidden><article id="verdict" aria-live="polite"></article><h2>Layer evidence</h2><div id="layers"></div></section></main></body></html>

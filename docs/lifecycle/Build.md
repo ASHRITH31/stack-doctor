@@ -11,3 +11,7 @@ Each distinct resolved address gets an advisory result. The default low-visibili
 Stage 4 connects DNS, routing context for all addresses, and transport checks against the first address in DNS result order. TCP checks one requested port, defaulting to 443. HTTPS opens a fresh verified connection to that same numeric address. Port 80 checks TCP only. The report keeps raw evidence and a deterministic verdict. A later confirmed failure takes precedence over an earlier advisory. CLI exit codes are 0 for healthy or degraded, 1 for a failed check, and 2 for invalid input.
 
 Run python -m stackdoctor HOST or python -m stackdoctor HOST --json from the checkout.
+
+Stage 5 serves a custom static frontend from web/ and the FastAPI app. Run python -m uvicorn stackdoctor.api:app locally. Use python -m scripts.build_replays to regenerate saved synthetic reports after verdict changes.
+
+Live targets are operator-configured hostname-to-public-IP pairs in the STACKDOCTOR_DEMO_HOSTS JSON environment variable. The default list is empty. A run requires DNS to include the configured pin and limits transport to that IP on 443. Use one server process for the shared concurrency gate and 15-second cooldown. Live runs display a pending message until the completed report arrives.

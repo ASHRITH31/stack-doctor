@@ -1,0 +1,1108 @@
+{
+  "Expired certificate": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "failed",
+          "http": "skipped",
+          "detail": "Expired certificate"
+        }
+      ],
+      "outcome": "expired_certificate"
+    },
+    "verdict": {
+      "status": "failed",
+      "layer": "TLS",
+      "explanation": "The certificate has expired.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: Expired certificate"
+      ],
+      "warnings": [],
+      "suggested_action": "Renew the certificate and verify the served chain."
+    }
+  },
+  "Healthy connection": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "verified",
+          "http": "responded",
+          "status": 200,
+          "protocol": "TLSv1.3"
+        }
+      ],
+      "outcome": "response"
+    },
+    "verdict": {
+      "status": "healthy",
+      "layer": null,
+      "explanation": "The requested checks succeeded at IPv4 192.0.2.12 port 443.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: 200"
+      ],
+      "warnings": [],
+      "suggested_action": "If the issue persists, compare results from the affected network."
+    }
+  },
+  "Hostname missing": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [],
+      "mismatch": false,
+      "status": "failed",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "nxdomain"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "nxdomain"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "nxdomain"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "nxdomain"
+        }
+      ]
+    },
+    "routing": [],
+    "tcp": null,
+    "https": null,
+    "verdict": {
+      "status": "failed",
+      "layer": "DNS",
+      "explanation": "Both resolvers reported NXDOMAIN.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: nxdomain",
+        "1.1.1.1 AAAA: nxdomain",
+        "8.8.8.8 A: nxdomain",
+        "8.8.8.8 AAAA: nxdomain"
+      ],
+      "warnings": [],
+      "suggested_action": "Check the hostname, DNS records and resolver responses."
+    }
+  },
+  "Resolver mismatch": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12",
+        "192.0.2.13"
+      ],
+      "mismatch": true,
+      "status": "degraded",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.13"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      },
+      {
+        "address": "192.0.2.13",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "verified",
+          "http": "responded",
+          "status": 200,
+          "protocol": "TLSv1.3"
+        }
+      ],
+      "outcome": "response"
+    },
+    "verdict": {
+      "status": "degraded",
+      "layer": "DNS",
+      "explanation": "Public resolvers returned different answers.",
+      "confidence": "medium",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: 200"
+      ],
+      "warnings": [
+        "Public resolvers returned different answers."
+      ],
+      "suggested_action": "Compare the authoritative records and recent DNS changes."
+    }
+  },
+  "TCP timeout": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "timeout",
+      "elapsed_ms": 3000
+    },
+    "https": null,
+    "verdict": {
+      "status": "failed",
+      "layer": "TCP",
+      "explanation": "TCP timeout at IPv4 192.0.2.12 port 443.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: timeout"
+      ],
+      "warnings": [],
+      "suggested_action": "Check connectivity and filtering from the probe location."
+    }
+  },
+  "Connection refused": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "refused",
+      "elapsed_ms": 18
+    },
+    "https": null,
+    "verdict": {
+      "status": "failed",
+      "layer": "TCP",
+      "explanation": "TCP refused at IPv4 192.0.2.12 port 443.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: refused"
+      ],
+      "warnings": [],
+      "suggested_action": "Check the service listener and port."
+    }
+  },
+  "Hostname mismatch": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "failed",
+          "http": "skipped",
+          "detail": "Hostname mismatch"
+        }
+      ],
+      "outcome": "hostname_mismatch"
+    },
+    "verdict": {
+      "status": "failed",
+      "layer": "TLS",
+      "explanation": "The certificate does not cover this hostname.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: Hostname mismatch"
+      ],
+      "warnings": [],
+      "suggested_action": "Check the certificate SANs and virtual host configuration."
+    }
+  },
+  "Self-signed certificate": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "failed",
+          "http": "skipped",
+          "detail": "Self-signed certificate"
+        }
+      ],
+      "outcome": "self_signed"
+    },
+    "verdict": {
+      "status": "failed",
+      "layer": "TLS",
+      "explanation": "The server presented a self-signed certificate.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: Self-signed certificate"
+      ],
+      "warnings": [],
+      "suggested_action": "Check the expected trust anchor and certificate deployment."
+    }
+  },
+  "Page missing": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "verified",
+          "http": "responded",
+          "status": 404,
+          "protocol": "TLSv1.3"
+        }
+      ],
+      "outcome": "client_error"
+    },
+    "verdict": {
+      "status": "failed",
+      "layer": "HTTP",
+      "explanation": "The server returned HTTP 404 for https://portal.example/.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: 404"
+      ],
+      "warnings": [],
+      "suggested_action": "Check the requested path and deployment."
+    }
+  },
+  "Server error": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "valid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": []
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "verified",
+          "http": "responded",
+          "status": 503,
+          "protocol": "TLSv1.3"
+        }
+      ],
+      "outcome": "server_error"
+    },
+    "verdict": {
+      "status": "failed",
+      "layer": "HTTP",
+      "explanation": "The server returned HTTP 503 for https://portal.example/.",
+      "confidence": "high",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: 503"
+      ],
+      "warnings": [],
+      "suggested_action": "Check the application and upstream service logs."
+    }
+  },
+  "Invalid route origin": {
+    "hostname": "portal.example",
+    "port": 443,
+    "dns": {
+      "hostname": "portal.example",
+      "addresses": [
+        "192.0.2.12"
+      ],
+      "mismatch": false,
+      "status": "healthy",
+      "observations": [
+        {
+          "resolver": "1.1.1.1",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "1.1.1.1",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "A",
+          "addresses": [
+            "192.0.2.12"
+          ],
+          "ttl": 300,
+          "cnames": [],
+          "outcome": "answered"
+        },
+        {
+          "resolver": "8.8.8.8",
+          "type": "AAAA",
+          "addresses": [],
+          "ttl": null,
+          "cnames": [],
+          "outcome": "no_data"
+        }
+      ]
+    },
+    "routing": [
+      {
+        "address": "192.0.2.12",
+        "prefix": "192.0.2.0/24",
+        "status": "observed",
+        "origins": [
+          {
+            "asn": 64500,
+            "holder": "Example Network",
+            "rpki": "invalid"
+          }
+        ],
+        "visibility": {
+          "seen": 48,
+          "total": 50
+        },
+        "warnings": [
+          "RPKI invalid for AS64500"
+        ]
+      }
+    ],
+    "tcp": {
+      "address": "192.0.2.12",
+      "family": "IPv4",
+      "port": 443,
+      "outcome": "connected",
+      "elapsed_ms": 18
+    },
+    "https": {
+      "address": "192.0.2.12",
+      "hops": [
+        {
+          "url": "https://portal.example/",
+          "tls": "verified",
+          "http": "responded",
+          "status": 200,
+          "protocol": "TLSv1.3"
+        }
+      ],
+      "outcome": "response"
+    },
+    "verdict": {
+      "status": "degraded",
+      "layer": "IP/BGP",
+      "explanation": "192.0.2.12: RPKI invalid for AS64500.",
+      "confidence": "medium",
+      "evidence": [
+        "1.1.1.1 A: answered",
+        "1.1.1.1 AAAA: no_data",
+        "8.8.8.8 A: answered",
+        "8.8.8.8 AAAA: no_data",
+        "IPv4 192.0.2.12 port 443: connected",
+        "https://portal.example/: 200"
+      ],
+      "warnings": [
+        "192.0.2.12: RPKI invalid for AS64500."
+      ],
+      "suggested_action": "Ask the prefix holder to check the route origin and ROA."
+    }
+  }
+}
