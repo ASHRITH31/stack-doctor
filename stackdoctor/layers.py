@@ -9,13 +9,20 @@ import dns.exception
 import dns.resolver
 
 
-def check_dns(hostname: str) -> dict:
-    """Compare A and AAAA answers from two independent recursive resolvers."""
+def normalize_hostname(hostname: str) -> str:
+    """Return the validated ASCII hostname used by network probes."""
     name = hostname.removesuffix(".").encode("idna").decode("ascii").lower()
     label = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
     if len(name) > 253 or not all(re.fullmatch(label, part) for part in name.split(".")):
         raise ValueError("Enter a single hostname.")
 
+    return name
+
+
+def check_dns(hostname: str) -> dict:
+    # Compare both address families across two recursive resolvers.
+    name = normalize_hostname(hostname)
+    started = time.monotonic()
     observations = []
     signatures = []
     addresses = []
@@ -55,7 +62,7 @@ def check_dns(hostname: str) -> dict:
                    if a[0] not in {"timeout", "resolver_error"}
                    and b[0] not in {"timeout", "resolver_error"})
     status = "failed" if not addresses else "degraded" if mismatch or incomplete else "healthy"
-    return dict(hostname=name, status=status, mismatch=mismatch,
+    return dict(elapsed_ms=round((time.monotonic() - started) * 1000, 2), hostname=name, status=status, mismatch=mismatch,
                 addresses=list(dict.fromkeys(addresses)), observations=observations)
 
 
@@ -79,4 +86,5 @@ def check_tcp(address: str, port: int = 443) -> dict:
         outcome = "network_error"
     return dict(address=str(ip), family=f"IPv{ip.version}", port=port, outcome=outcome,
                 elapsed_ms=round((time.monotonic() - started) * 1000, 2))
+
 
