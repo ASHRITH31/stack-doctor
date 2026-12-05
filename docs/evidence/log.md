@@ -50,3 +50,13 @@
 - Rationale: Preserve each observed origin and report route authorization separately from peer visibility. Cache repeated queries and keep unavailable routing data advisory.
 - Outcome: Verified the four endpoint documents. All 25 offline tests passed. Live API responses were not exercised.
 - Stage commit hash: ad6fd4a
+
+## Stage 4 · Verdict engine and CLI
+
+- Date: 2026-12-05
+- Request: Implement the approved deterministic verdict, CLI, JSON report and offline scenarios.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Keep the verdict independent of network calls and retain raw observations, endpoint identity, and advisory warnings when a later check fails.
+- Outcome: CLI help ran successfully and all 34 offline tests passed on Python 3.11.9. Live probes were not exercised.
+- Stage commit hash: 70b73b7
