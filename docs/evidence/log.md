@@ -60,3 +60,13 @@
 - Rationale: Keep the verdict independent of network calls and retain raw observations, endpoint identity, and advisory warnings when a later check fails.
 - Outcome: CLI help ran successfully and all 34 offline tests passed on Python 3.11.9. Live probes were not exercised.
 - Stage commit hash: 70b73b7
+
+## Stage 5 · Custom website
+
+- Date: 2026-12-05
+- Request: Build the approved custom website with saved scenarios, verdicts, layer evidence and restricted live checks.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Static replay reports work independently of live probes. Operator-configured address pins restrict the hosted endpoint to the intended host and address.
+- Outcome: 37 offline tests passed with two dependency deprecation warnings. JavaScript syntax passed. The local preview returned HTTP 200 and the expired certificate replay expanded correctly in the browser. No project-controlled live target has been configured.
+- Stage commit hash: c570f42
