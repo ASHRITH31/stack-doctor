@@ -40,3 +40,13 @@
 - Rationale: Use verified TLS and the same socket for HTTP so certificate and response evidence refer to the selected IP. Bound the redirect count, response headers, and run time.
 - Outcome: 18 offline tests passed on Python 3.11.9. No live target was probed.
 - Stage commit hash: 2370db1
+
+## Stage 3 · IP and routing context
+
+- Date: 2026-12-05
+- Request: Build the approved routing layer and verify the RIPEstat API definitions first.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Preserve each observed origin and report route authorization separately from peer visibility. Cache repeated queries and keep unavailable routing data advisory.
+- Outcome: Verified the four endpoint documents. All 25 offline tests passed. Live API responses were not exercised.
+- Stage commit hash: ad6fd4a
