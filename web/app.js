@@ -39,9 +39,11 @@ async function prepareLive(current) {
   const config = await response.json();
   if (current !== generation) return;
   if (!config.enabled) {
-    el("message").textContent = "Live checks require an enrolled domain and Google sign-in configuration.";
+    el("message").textContent = "Live checks are awaiting server configuration.";
     return;
   }
+  el("targetLabel").textContent = config.public ? "Public hostname" : "Enrolled hostname";
+  el("hostname").placeholder = config.public ? "example.com" : "Enter your enrolled hostname";
   if (!googleReady) {
     googleReady = new Promise((resolve, reject) => {
       const script = document.createElement("script");
@@ -59,12 +61,12 @@ async function prepareLive(current) {
       if (mode !== "live") return;
       token = credential;
       el("run").disabled = false;
-      el("message").textContent = "Signed in. Enter your enrolled hostname.";
+      el("message").textContent = "Signed in. Enter a hostname to check.";
     }
   });
   el("signin").replaceChildren();
   google.accounts.id.renderButton(el("signin"), {theme:"outline", size:"large"});
-  el("message").textContent = "Sign in and verify control of your enrolled hostname with a DNS TXT record.";
+  el("message").textContent = config.public ? "Sign in with Google to check one public hostname on port 443." : "Sign in and verify control of your enrolled hostname with a DNS TXT record.";
 }
 
 async function runLive(host, current) {
@@ -168,4 +170,5 @@ if (location.hostname.endsWith(".github.io")) {
   document.querySelector(".modes").hidden = true;
   el("message").textContent = "";
 }
+
 

@@ -1,6 +1,6 @@
 """Combine bounded probes and interpret their evidence without network access."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 
 from .https import check_https
 from .layers import check_dns, check_tcp, normalize_hostname
@@ -24,7 +24,10 @@ def diagnose(hostname: str, port: int = 443, *, approved_ip: str | None = None) 
     raise RuntimeError("Missing diagnostic report")
 
 
-def diagnostic_events(hostname: str, port: int, approved_ip: str | None) -> Iterator[dict]:
+def diagnostic_events(
+    hostname: str, port: int, approved_ip: str | None,
+    *, authorize: Callable[[list[str]], str] | None = None,
+) -> Iterator[dict]:
     """Emit progress before each blocking probe and finish with a complete report."""
     if not 1 <= port <= 65535:
         raise ValueError("Port must be between 1 and 65535.")
@@ -33,6 +36,8 @@ def diagnostic_events(hostname: str, port: int, approved_ip: str | None) -> Iter
     dns = check_dns(name)
     report = dict(hostname=name, port=port, dns=dns, routing=[], tcp=None, https=None)
     if dns["addresses"]:
+        if authorize is not None:
+            approved_ip = authorize(dns['addresses'])
         if approved_ip is not None and approved_ip not in dns["addresses"]:
             raise ValueError("The configured demo address did not match DNS.")
         yield {"stage": "IP / BGP"}
@@ -106,6 +111,7 @@ def verdict(report: dict) -> dict:
         return result("degraded", layer, message, action, "medium")
     return result("healthy", None, f"The requested checks succeeded at {endpoint}.",
                   "If the issue persists, compare results from the affected network.")
+
 
 
 

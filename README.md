@@ -56,6 +56,12 @@ The Pages workflow publishes only `web/` on changes to that directory or its wor
 
 ## Authenticated live beta
 
+The Render blueprint enables public hostnames with STACKDOCTOR_PUBLIC_HOSTS=1. Set a Google web client ID and register the service origin. In Live check, sign in and enter one public hostname. Each DNS answer must pass public-address checks before the app selects a single IP for routing and transport. The server restricts HTTPS to port 443 and follows only same-origin redirects. Each account, hostname and selected IP has a 30-second cooldown in the single worker. Restarting the process clears these limits.
+
+### Optional restricted mode
+
+Unset STACKDOCTOR_PUBLIC_HOSTS for the operator-enrolled mode below.
+
 Run the FastAPI app on a single worker. The Render blueprint uses the free plan. Configure these environment variables on the server.
 
 - `STACKDOCTOR_GOOGLE_CLIENT_ID` holds a Google web client ID. Register the exact HTTPS app origin in Google Auth Platform under authorized JavaScript origins.
@@ -64,3 +70,4 @@ Run the FastAPI app on a single worker. The Render blueprint uses the free plan.
 Open the FastAPI site and choose Live check. Sign in with Google, enter an enrolled hostname and submit. The first attempt returns a TXT challenge. Publish that value at the displayed _stackdoctor name and retry after propagation and the 30-second cooldown. The account-specific proof must remain present for each run. Removing the record revokes access after DNS caches expire.
 
 The API validates the Google ID token and checks ownership before running the probes. DNS must contain the pinned address. The service connects to that address on port 443 and streams progress, then the report. Account and IP cooldowns are local to one server process and reset on restart. GitHub Pages serves the replay interface independently.
+

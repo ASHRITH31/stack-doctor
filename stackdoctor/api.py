@@ -15,7 +15,7 @@ from .layers import normalize_hostname
 from .live import install_live
 
 
-def create_app(targets: dict[str, str], client_id: str = "") -> FastAPI:
+def create_app(targets: dict[str, str], client_id: str = "", *, public: bool = False) -> FastAPI:
     approved = {}
     for host, address in targets.items():
         ip = ipaddress.ip_address(address)
@@ -23,7 +23,7 @@ def create_app(targets: dict[str, str], client_id: str = "") -> FastAPI:
             raise ValueError("Demo pins must be public unicast addresses.")
         approved[normalize_hostname(host)] = str(ip)
     app = FastAPI()
-    install_live(app, approved, client_id)
+    install_live(app, approved, client_id, public)
     gate = Lock()
     next_start = 0.0
 
@@ -55,7 +55,9 @@ def create_app(targets: dict[str, str], client_id: str = "") -> FastAPI:
 app = create_app(
     json.loads(os.environ.get("STACKDOCTOR_DEMO_HOSTS", "{}")) if os.environ.get("STACKDOCTOR_GOOGLE_CLIENT_ID") else {},
     os.environ.get("STACKDOCTOR_GOOGLE_CLIENT_ID", ""),
+    public=os.environ.get("STACKDOCTOR_PUBLIC_HOSTS") == "1",
 )
+
 
 
 

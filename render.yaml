@@ -11,5 +11,5 @@ services:
         value: "3.11.11"
       - key: STACKDOCTOR_GOOGLE_CLIENT_ID
         sync: false
-      - key: STACKDOCTOR_DEMO_HOSTS
-        sync: false
+      - key: STACKDOCTOR_PUBLIC_HOSTS
+        value: "1"
