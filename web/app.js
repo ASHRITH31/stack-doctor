@@ -89,3 +89,8 @@ el("replay").onclick = () => setMode("replay");
 el("live").onclick = () => setMode("live");
 setMode("replay");
 
+
+if (location.hostname.endsWith(".github.io")) {
+  document.querySelector(".modes").hidden = true;
+  el("message").textContent = "";
+}
