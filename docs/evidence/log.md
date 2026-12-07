@@ -70,3 +70,13 @@
 - Rationale: Static replay reports work independently of live probes. Operator-configured address pins restrict the hosted endpoint to the intended host and address.
 - Outcome: 37 offline tests passed with two dependency deprecation warnings. JavaScript syntax passed. The local preview returned HTTP 200 and the expired certificate replay expanded correctly in the browser. No project-controlled live target has been configured.
 - Stage commit hash: c570f42
+
+## Stage 6 · Review and ship
+
+- Date: 2026-12-07
+- Request: Review mobile behavior, finish the README and demo script, and deploy the public replay site.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Use the existing GitHub repository and Pages to serve the static replay files independently of the live backend.
+- Outcome: 37 offline tests passed with two dependency deprecation warnings. GitHub Actions verified tests and deployment. Checked the 404 replay locally at 375 pixels and the routing warning on the public site at 390 pixels.
+- Stage commit hash: 42a90f0cbb50157a907ff2a128c591baf2131d95
