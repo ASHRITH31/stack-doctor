@@ -80,3 +80,13 @@
 - Rationale: Use the existing GitHub repository and Pages to serve the static replay files independently of the live backend.
 - Outcome: 37 offline tests passed with two dependency deprecation warnings. GitHub Actions verified tests and deployment. Checked the 404 replay locally at 375 pixels and the routing warning on the public site at 390 pixels.
 - Stage commit hash: 42a90f0cbb50157a907ff2a128c591baf2131d95
+
+## Stage 7 · Authenticated diagnostics (deployment pending)
+
+- Date: 2026-12-07
+- Request: Build the approved authenticated live beta for verified domains.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Bind a Google account to a DNS TXT proof and an operator-approved IP. Preserve the public replay experience while preparing a separate live service.
+- Outcome: 42 offline tests passed with two dependency warnings. A live CLI run against ashrith31.github.io returned HTTP 200 and incomplete routing data. Hosted authentication, domain verification and deployment remain unverified.
+- Stage commit hash: 8e4d6b8
