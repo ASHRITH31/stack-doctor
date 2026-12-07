@@ -30,9 +30,79 @@ function render(report, source) {
   }));
   el("results").hidden = false;
 }
+let token = "";
+let googleReady;
+
+async function prepareLive(current) {
+  const response = await fetch("/api/config");
+  if (!response.ok) throw Error();
+  const config = await response.json();
+  if (current !== generation) return;
+  if (!config.enabled) {
+    el("message").textContent = "Live checks require an enrolled domain and Google sign-in configuration.";
+    return;
+  }
+  if (!googleReady) {
+    googleReady = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.append(script);
+    });
+  }
+  await googleReady;
+  if (current !== generation) return;
+  google.accounts.id.initialize({
+    client_id: config.client_id,
+    callback: ({credential}) => {
+      if (mode !== "live") return;
+      token = credential;
+      el("run").disabled = false;
+      el("message").textContent = "Signed in. Enter your enrolled hostname.";
+    }
+  });
+  el("signin").replaceChildren();
+  google.accounts.id.renderButton(el("signin"), {theme:"outline", size:"large"});
+  el("message").textContent = "Sign in and verify control of your enrolled hostname with a DNS TXT record.";
+}
+
+async function runLive(host, current) {
+  const response = await fetch("/api/live/" + encodeURIComponent(host), {
+    method: "POST", headers: {Authorization: "Bearer " + token}
+  });
+  if (!response.ok) {
+    if (response.status === 401) token = "";
+    throw Error((await response.json()).detail || "Live check failed.");
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "";
+  while (current === generation) {
+    const {done,value} = await reader.read();
+    if (done) throw Error("The probe disconnected before completing.");
+    pending += value;
+    const lines = pending.split("\n");
+    pending = lines.pop();
+    for (const line of lines) {
+      const event = JSON.parse(line);
+      if (current !== generation) return;
+      if (event.error) throw Error(event.error);
+      if (event.report) return event.report;
+      el("message").textContent = "Checking " + event.stage + " from the hosted probe…";
+    }
+  }
+}
+
 async function setMode(next) {
   const current = ++generation;
   mode = next;
+  token = "";
+  el("hostname").hidden = next !== "live";
+  el("hostname").required = next === "live";
+  el("hostname").disabled = false;
+  el("signin").hidden = next !== "live";
+  el("target").hidden = next === "live";
+  el("targetLabel").htmlFor = next === "live" ? "hostname" : "target";
   for (const id of ["replay","live"]) el(id).setAttribute("aria-pressed",String(id === next));
   el("results").hidden = true;
   el("run").disabled = true;
@@ -43,12 +113,13 @@ async function setMode(next) {
   try {
     let options;
     if (next === "live") {
-      const response = await fetch("/api/hosts");
-      if (!response.ok) throw Error();
-      options = await response.json();
+      return await prepareLive(current);
+
+
     } else {
       if (!Object.keys(scenarios).length) {
         const response = await fetch("./replays.json");
+  
         if (!response.ok) throw Error();
         scenarios = await response.json();
       }
@@ -71,9 +142,9 @@ document.querySelector("form").onsubmit = async event => {
   el("results").hidden = true;
   el("message").textContent = "Running checks from the hosted probe…";
   try {
-    const response = await fetch("/api/run/" + encodeURIComponent(target),{method:"POST"});
-    const report = await response.json();
-    if (!response.ok) throw Error(report.detail || "Live diagnosis failed.");
+    el("hostname").disabled = true;
+    const report = await runLive(el("hostname").value.trim().toLowerCase(), current);
+
     if (current === generation) {
       render(report,"Live run · hosted probe");
       el("message").textContent = "";
@@ -81,7 +152,10 @@ document.querySelector("form").onsubmit = async event => {
   } catch (error) {
     if (current === generation) el("message").textContent = error.message;
   } finally {
-    if (current === generation) el("run").disabled = false;
+    if (current === generation) {
+      el("run").disabled = !token;
+      el("hostname").disabled = false;
+    }
   }
 };
 el("target").onchange = () => { el("results").hidden = true; };
@@ -94,3 +168,4 @@ if (location.hostname.endsWith(".github.io")) {
   document.querySelector(".modes").hidden = true;
   el("message").textContent = "";
 }
+

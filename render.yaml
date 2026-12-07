@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: stack-doctor
+    runtime: python
+    plan: free
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn stackdoctor.api:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/config
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: STACKDOCTOR_GOOGLE_CLIENT_ID
+        sync: false
+      - key: STACKDOCTOR_DEMO_HOSTS
+        sync: false

@@ -6,3 +6,4 @@ Stage 2 mocks sockets and certificate verification failures. Cases cover expired
 Stage 3 uses mocked RIPEstat responses for validation states, partial multi-origin data, cache reuse, IPv6 visibility, missing routes, timeouts and the batch request limit.
 Stage 4 exercises the CLI with mocked probes, including DNS and TCP short-circuiting, certificate expiry, HTTP 404/503, advisory RPKI with HTTP 200, and the explicit port 80 check.
 Stage 5 verifies replay consistency, static delivery, target rejection, pinned diagnosis dispatch, cooldown and DNS changes before probing. The local browser preview displayed the expired-certificate verdict with expandable TLS evidence and skipped HTTP.
+Stage 7 verifies anonymous access rejection, invalid credentials, DNS ownership challenges, address changes, account and target cooldowns and streamed reports with mocks. A separate live CLI check of ashrith31.github.io returned HTTP 200 with partial routing evidence.

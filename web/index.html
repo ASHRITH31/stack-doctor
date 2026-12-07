@@ -3,5 +3,6 @@
 <body><header><div class="brand"><i aria-hidden="true">≋</i> Stack Doctor</div><span>Network diagnostics</span></header>
 <main><h1>Connection diagnostics</h1>
 <section class="controls"><div class="modes" aria-label="Diagnostic mode"><button id="replay" aria-pressed="true">Saved replay</button><button id="live" aria-pressed="false">Live check</button></div>
-<form><label id="targetLabel" for="target">Replay scenario</label><div class="inputs"><select id="target"></select><button class="primary" id="run">Run replay</button></div></form><p id="message" role="status"></p></section>
+<div id="signin" hidden></div><form><label id="targetLabel" for="target">Replay scenario</label><div class="inputs"><input id="hostname" type="text" hidden placeholder="Enter your enrolled hostname" autocomplete="off" maxlength="253"><select id="target"></select><button class="primary" id="run">Run replay</button></div></form><p id="message" role="status"></p></section>
 <section id="results" hidden><article id="verdict" aria-live="polite"></article><h2>Layer evidence</h2><div id="layers"></div></section></main></body></html>
+

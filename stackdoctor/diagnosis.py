@@ -1,5 +1,7 @@
 """Combine bounded probes and interpret their evidence without network access."""
 
+from collections.abc import Iterator
+
 from .https import check_https
 from .layers import check_dns, check_tcp, normalize_hostname
 from .routing import check_routing
@@ -16,21 +18,33 @@ TLS_ACTIONS = {
 
 def diagnose(hostname: str, port: int = 443, *, approved_ip: str | None = None) -> dict:
     """Check one hostname from this machine, selecting the first DNS address for transport."""
+    for event in diagnostic_events(hostname, port, approved_ip):
+        if "report" in event:
+            return event["report"]
+    raise RuntimeError("Missing diagnostic report")
+
+
+def diagnostic_events(hostname: str, port: int, approved_ip: str | None) -> Iterator[dict]:
+    """Emit progress before each blocking probe and finish with a complete report."""
     if not 1 <= port <= 65535:
         raise ValueError("Port must be between 1 and 65535.")
     name = normalize_hostname(hostname)
+    yield {"stage": "DNS"}
     dns = check_dns(name)
     report = dict(hostname=name, port=port, dns=dns, routing=[], tcp=None, https=None)
     if dns["addresses"]:
         if approved_ip is not None and approved_ip not in dns["addresses"]:
             raise ValueError("The configured demo address did not match DNS.")
+        yield {"stage": "IP / BGP"}
         report["routing"] = check_routing([approved_ip] if approved_ip else dns["addresses"])
         address = approved_ip or dns["addresses"][0]
+        yield {"stage": "TCP"}
         report["tcp"] = check_tcp(address, port)
         if report["tcp"]["outcome"] == "connected" and port != 80:
+            yield {"stage": "TLS and HTTP"}
             report["https"] = check_https(name, address, port)
     report["verdict"] = verdict(report)
-    return report
+    yield {"report": report}
 
 
 def verdict(report: dict) -> dict:
@@ -92,5 +106,6 @@ def verdict(report: dict) -> dict:
         return result("degraded", layer, message, action, "medium")
     return result("healthy", None, f"The requested checks succeeded at {endpoint}.",
                   "If the issue persists, compare results from the affected network.")
+
 
 

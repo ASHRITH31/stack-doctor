@@ -54,6 +54,13 @@ Stack Doctor is a diagnostic aid, not a replacement for mtr, dig, curl or a full
 
 The Pages workflow publishes only `web/` on changes to that directory or its workflow on main. Select GitHub Actions as the Pages source. Regenerate fixtures with `python -m scripts.build_replays` after changing verdict rules and run pytest before committing.
 
-The optional FastAPI service defaults to an empty live target list. Set `STACKDOCTOR_DEMO_HOSTS` to a JSON object mapping project-controlled hostnames to their approved public IP addresses. DNS must include the configured IP. The service probes that address on 443 with one concurrent run and a 15-second cooldown per process. The public Pages deployment serves saved scenarios only.
+## Authenticated live beta
 
-[Lifecycle notes](docs/lifecycle/) · [Evidence log](docs/evidence/log.md)
+Run the FastAPI app on a single worker. The Render blueprint uses the free plan. Configure these environment variables on the server.
+
+- `STACKDOCTOR_GOOGLE_CLIENT_ID` holds a Google web client ID. Register the exact HTTPS app origin in Google Auth Platform under authorized JavaScript origins.
+- `STACKDOCTOR_DEMO_HOSTS` holds a JSON object mapping each enrolled hostname to a single approved public IP. Use only targets you operate. Keep enrollment configuration outside Git.
+
+Open the FastAPI site and choose Live check. Sign in with Google, enter an enrolled hostname and submit. The first attempt returns a TXT challenge. Publish that value at the displayed _stackdoctor name and retry after propagation and the 30-second cooldown. The account-specific proof must remain present for each run. Removing the record revokes access after DNS caches expire.
+
+The API validates the Google ID token and checks ownership before running the probes. DNS must contain the pinned address. The service connects to that address on port 443 and streams progress, then the report. Account and IP cooldowns are local to one server process and reset on restart. GitHub Pages serves the replay interface independently.

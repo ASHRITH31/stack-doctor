@@ -15,3 +15,4 @@ Run python -m stackdoctor HOST or python -m stackdoctor HOST --json from the che
 Stage 5 serves a custom static frontend from web/ and the FastAPI app. Run python -m uvicorn stackdoctor.api:app locally. Use python -m scripts.build_replays to regenerate saved synthetic reports after verdict changes.
 
 Live targets are operator-configured hostname-to-public-IP pairs in the STACKDOCTOR_DEMO_HOSTS JSON environment variable. The default list is empty. A run requires DNS to include the configured pin and limits transport to that IP on 443. Use one server process for the shared concurrency gate and 15-second cooldown. Live runs display a pending message until the completed report arrives.
+Stage 7 adds an authenticated FastAPI interface for enrolled hostnames. An account-specific DNS TXT record proves control. Server pins constrain transport. The browser receives newline-delimited progress events and the final verdict.
