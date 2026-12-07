@@ -90,3 +90,13 @@
 - Rationale: Bind a Google account to a DNS TXT proof and an operator-approved IP. Preserve the public replay experience while preparing a separate live service.
 - Outcome: 42 offline tests passed with two dependency warnings. A live CLI run against ashrith31.github.io returned HTTP 200 and incomplete routing data. Hosted authentication, domain verification and deployment remain unverified.
 - Stage commit hash: 8e4d6b8
+
+## Stage 7B · Public hostname checks (hosting pending)
+
+- Date: 2026-12-07
+- Request: Allow signed-in checks of public hostnames over HTTPS with rate limits and live progress.
+- Model: GPT-6.2 Astra
+- Reasoning effort: Medium (user selection)
+- Rationale: Validate all DNS addresses before network probes and limit each account, hostname and selected destination independently.
+- Outcome: 56 tests passed with two dependency warnings. Local API verification used mocked identity and live DNS, routing and HTTPS, returning HTTP 200 for ashrith31.github.io. Render and Google sign-in still require hosted verification.
+- Stage commit hash: 6a51be4
