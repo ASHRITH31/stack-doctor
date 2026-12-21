@@ -100,3 +100,23 @@
 - Rationale: Validate all DNS addresses before network probes and limit each account, hostname and selected destination independently.
 - Outcome: 56 tests passed with two dependency warnings. Local API verification used mocked identity and live DNS, routing and HTTPS, returning HTTP 200 for ashrith31.github.io. Render and Google sign-in still require hosted verification.
 - Stage commit hash: 6a51be4
+
+## Stage 8A · Design
+
+- Date: 2026-12-21 (recorded with implementation)
+- Request: Produce homepage and results mockups for first-time visitors.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Show the purpose immediately and distinguish reachability from incomplete evidence.
+- Outcome: Two preview images approved in chat. No repository changes during design.
+- Stage commit hash: None for previews. Implementation followed in a2143a8.
+
+## Stage 8B · Frontend
+
+- Date: 2026-12-21
+- Request: Implement the approved homepage and results dashboard.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Reuse existing reports, authentication and transport controls while making saved examples easy to explore.
+- Outcome: 56 pytest checks passed with two dependency warnings. Four Node tests passed. Local Edge checks covered 11 replays, 55 layer selections, widths from 320 to 1440 pixels, theme switching, static mode, mocked identity, a simulated streamed report and HTTP 401. No production login was exercised in this stage.
+- Stage commit hash: a2143a8
