@@ -1,8 +1,87 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stack Doctor · Diagnostics</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
-<body><header><div class="brand"><i aria-hidden="true">≋</i> Stack Doctor</div><span>Network diagnostics</span></header>
-<main><h1>Connection diagnostics</h1>
-<section class="controls"><div class="modes" aria-label="Diagnostic mode"><button id="replay" aria-pressed="true">Saved replay</button><button id="live" aria-pressed="false">Live check</button></div>
-<div id="signin" hidden></div><form><label id="targetLabel" for="target">Replay scenario</label><div class="inputs"><input id="hostname" type="text" hidden placeholder="Enter your enrolled hostname" autocomplete="off" maxlength="253"><select id="target"></select><button class="primary" id="run">Run replay</button></div></form><p id="message" role="status"></p></section>
-<section id="results" hidden><article id="verdict" aria-live="polite"></article><h2>Layer evidence</h2><div id="layers"></div></section></main></body></html>
-
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stack Doctor · Network diagnostics</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./report.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="logo" viewBox="0 0 32 32"><path d="M2 9 16 2l14 7-14 7zM6 14l-4 2 14 7 14-7-4-2M6 21l-4 2 14 7 14-7-4-2"/></symbol>
+  <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+  <symbol id="cert" viewBox="0 0 24 24"><rect x="1" y="3" width="22" height="14" rx="2"/><path d="M5 7h7m-7 4h4m4 6-1 6 4-2 4 2-1-6"/><circle cx="16" cy="14" r="4"/></symbol>
+  <symbol id="server" viewBox="0 0 24 24"><rect x="1" y="2" width="22" height="8" rx="2"/><rect x="1" y="14" width="22" height="8" rx="2"/><path d="M5 6h.1M9 6h.1M5 18h.1M9 18h.1"/></symbol>
+</svg>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#home"><svg aria-hidden="true"><use href="#logo"/></svg>Stack Doctor</a>
+    <nav aria-label="Main">
+      <a href="#home" id="diagnose">Diagnose</a>
+      <a href="#playground" id="play">Playground</a>
+      <button id="about">How it works</button>
+    </nav>
+    <div class="tools">
+      <a href="https://github.com/ASHRITH31/stack-doctor" target="_blank" rel="noopener">GitHub ↗</a>
+      <button id="theme" aria-label="Dark mode" aria-pressed="false">☾</button>
+      <button class="outline" id="account" hidden>Sign in</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div id="home">
+    <section class="hero">
+      <div class="eyebrow"><svg aria-hidden="true" viewBox="0 0 32 24"><path d="M1 12h8l5-10 5 20 5-10h7"/></svg> Network diagnostics</div>
+      <h1>Why won’t this <span>site load?</span></h1>
+      <p>Check DNS, routing, TCP, TLS and HTTP to find where a connection breaks.</p>
+      <form id="search" hidden>
+        <svg aria-hidden="true"><use href="#world"/></svg>
+        <input id="hostname" aria-label="Public hostname" placeholder="Enter a hostname, e.g. example.com" required maxlength="253" autocapitalize="none" spellcheck="false" autocomplete="off">
+        <button class="primary" id="run">Run diagnosis <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </form>
+      <a class="primary" id="hosted" href="https://stack-doctor.onrender.com/">Open live diagnostics ↗</a>
+      <p class="hint"><svg aria-hidden="true"><use href="#lock"/></svg><span id="hint">Explore saved examples without signing in.</span></p>
+      <div id="progress" hidden></div>
+      <div role="status" id="message"></div>
+    </section>
+    <section class="wrap samples">
+      <div class="between"><h2>Try a sample diagnosis</h2><a href="#playground">View all scenarios ↗</a></div>
+      <p>Explore a saved result without signing in.</p>
+      <div class="cards" id="featured"></div>
+    </section>
+  </div>
+  <section id="playground" class="wrap page" hidden>
+    <h1>Playground</h1><p>Explore saved checks on fictional hosts. No live requests are made.</p>
+    <div class="cards" id="scenarios"></div>
+  </section>
+  <section id="results" class="wrap page" hidden>
+    <div class="between">
+      <div class="host"><svg aria-hidden="true"><use href="#world"/></svg><div><h1 id="name"></h1><p id="source"></p></div></div>
+      <div class="tools"><a id="back" href="#home">New check</a><button class="primary" id="again">↻ Run again</button></div>
+    </div>
+    <article id="verdict" class="panel" aria-live="polite"></article>
+    <div class="columns">
+      <section class="panel"><h2>Layer checks</h2><div id="layers"></div></section>
+      <section class="panel" id="detail" aria-label="Layer evidence" tabindex="-1"></section>
+    </div>
+  </section>
+  <p id="loadError" class="wrap" role="alert"></p>
+</main>
+<dialog id="info">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h2>How it works</h2>
+  <p>Enter one public hostname, such as example.com. Sign in to run a live HTTPS check on port 443, or choose a saved scenario in the Playground.</p>
+  <p>The hosted probe resolves DNS, looks up routing data, then checks TCP, TLS and HTTP. A failure can prevent later checks. Missing routing data alone doesn’t mean a site is down.</p>
+  <p>Results reflect the probe’s network. Your device may see a different route or response. Select any layer for evidence.</p>
+</dialog>
+<dialog id="auth">
+  <form method="dialog"><button aria-label="Close">×</button></form>
+  <h2>Sign in for live checks</h2>
+  <p id="authText" role="status"></p><div id="signin"></div>
+</dialog>
+</body>
+</html>

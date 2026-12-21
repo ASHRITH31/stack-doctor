@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470">
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      g[stroke="#326aff"] path { animation:connect 1.8s ease-out; stroke-dasharray:1200 }
+      @keyframes connect { from { stroke-dashoffset:1200 } to { stroke-dashoffset:0 } }
+    }
+  </style>
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#759bff"/>
+    </pattern>
+    <circle id="node" r="7" stroke="white" stroke-width="2" fill="#245eff"/>
+  </defs>
+  <g fill="url(#dots)">
+    <path d="M12 89l45-27 58 8 40-25 36 12 23-21 46 6 22 27-40 20 34 1 15 26-41 22-32 4-25 32-7 30-21-12-21 7 22 30 27 7 6 19-36-13-44-45-19-43-12-45-31-14-45 19zM203 230l41 10 31 26 42 15-20 47-18 10-24 50-12 40-18-13-3-61-13-43-21-28zM270 26l67-22 62 14-22 39-44 13-32 32z"/>
+    <path d="M432 135l20-18 15-3 4-29 46-40 11 21-20 32 33-3 50-34 53 2 46-29 67 15 50-14 66 19 60-2 48 27-46 12-30 34-17-21-51 26 18 28-49 34-25 18 10 48-26-12-25-58-40 30-14 43-39-66-45-15-7 29-52-45-36 4-27-21-3 17-28-18-37 18zM451 170l61-6 42 22 24 43 36-9-39 54-1 31-35 65-27-7-15-57-4-43-50-3-29-34 2-23zM603 296l-5 42-14 13 3-37zM823 340l17-32 39-15 19 9 12-28 38 61-21 48-30-4-13-18-54 12zM955 407l32-40 1 23-22 25zM780 253l62 22-15 10-36-8zM862 236l34 8 18 26-48-13zM897 141l-10 33-19 8zM421 102l20-18 9 29-26 5z"/>
+  </g>
+  <g stroke="#326aff" stroke-width="1.8" fill="none">
+    <path d="M-5 184Q68 45 152 164T260 301M152 164Q305 4 475 131T538 269M475 131Q670 -17 795 177T895 343M795 177Q941 10 1010 181M895 343Q953 190 1010 244"/>
+  </g>
+  <g>
+    <use href="#node" x="152" y="164"/><use href="#node" x="475" y="131"/><use href="#node" x="895" y="343"/>
+    <g stroke="white" stroke-width="2" fill="#00b79f"><circle cx="260" cy="301" r="7"/><circle cx="538" cy="269" r="7"/><circle cx="795" cy="177" r="7"/></g>
+  </g>
+</svg>

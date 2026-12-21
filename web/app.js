@@ -1,86 +1,189 @@
 const el = id => document.getElementById(id);
-let scenarios = {}, mode = "replay", generation = 0;
 function node(tag, text, cls) {
   const item = document.createElement(tag);
   if (text !== undefined) item.textContent = text;
   if (cls) item.className = cls;
   return item;
 }
-function render(report, source) {
-  const v = report.verdict, box = el("verdict");
-  box.className = v.status;
-  box.replaceChildren(node("div", source + " · " + report.hostname, "meta"),
-    node("span", v.status, "status"), node("h2", v.explanation),
-    node("p", v.suggested_action), node("div", "Confidence · " + v.confidence, "meta"));
-  for (const warning of v.warnings) if (warning !== v.explanation) box.append(node("p", warning));
-  const hops = report.https?.hops ?? [], last = hops.at(-1);
-  const routing = report.routing;
-  const rows = [
-    ["DNS", report.dns.status, report.dns],
-    ["IP / BGP", !routing.length ? "skipped" : routing.some(r => r.warnings.length || r.status !== "observed") ? "degraded" : "healthy", routing],
-    ["TCP", !report.tcp ? "skipped" : report.tcp.outcome !== "connected" || last?.tcp === "failed" ? "failed" : "healthy", report.tcp],
-    ["TLS", !last || last.tls === "skipped" ? "skipped" : last.tls === "verified" ? "healthy" : "failed", hops.map(({http,status,location,...tls}) => tls)],
-    ["HTTP", !last || last.http === "skipped" ? "skipped" : last.http === "failed" || last.status >= 400 ? "failed" : report.https.outcome.startsWith("redirect_") ? "degraded" : "healthy", hops]
-  ];
-  el("layers").replaceChildren(...rows.map(([label,status,data]) => {
-    const details = node("details"), title = node("summary",label);
-    title.append(node("span",status,"status " + status));
-    details.append(title,node("pre",status === "skipped" ? "This check was skipped." : JSON.stringify(data,null,2)));
-    return details;
-  }));
-  el("results").hidden = false;
-}
+
+let generation = 0;
 let token = "";
+let busy = false;
+let pendingHost = "";
 let googleReady;
+const staticSite = location.hostname.endsWith(".github.io");
 
-async function prepareLive(current) {
-  const response = await fetch("/api/config");
-  if (!response.ok) throw Error();
-  const config = await response.json();
-  if (current !== generation) return;
-  if (!config.enabled) {
-    el("message").textContent = "Live checks are awaiting server configuration.";
-    return;
+function page(id) {
+  for (const key of ["home","playground","results"]) el(key).hidden = id !== key;
+  for (const [link,key] of [["diagnose","home"],["play","playground"]]) {
+    if (id === key || (id === "results" && el("back").hash === "#" + key)) el(link).setAttribute("aria-current","page");
+    else el(link).removeAttribute("aria-current");
   }
-  el("targetLabel").textContent = config.public ? "Public hostname" : "Enrolled hostname";
-  el("hostname").placeholder = config.public ? "example.com" : "Enter your enrolled hostname";
-  if (!googleReady) {
-    googleReady = new Promise((resolve, reject) => {
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.append(script);
-    });
+  window.scrollTo(0,0);
+  const title = el(id).querySelector("h1");
+  title.tabIndex = -1;
+  title.focus({preventScroll:true});
+}
+function navigate() {
+  generation++;
+  setBusy(false);
+  el("message").textContent = "";
+  const id = location.hash.slice(1);
+  if (id === "report" && !el("results").hidden) return;
+  page(id === "playground" ? id : "home");
+}
+function showReport(report,sample) {
+  history.pushState(null,"","#report");
+  render(report,sample);
+}
+window.addEventListener("popstate",navigate);
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.onclick = event => {
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null,"",link.hash);
+    navigate();
+  };
+});
+el("about").onclick = () => el("info").showModal();
+function theme(dark) {
+  document.documentElement.classList.toggle("dark",dark);
+  el("theme").setAttribute("aria-pressed",String(dark));
+  el("theme").textContent = dark ? "☀" : "☾";
+}
+try { theme(localStorage.getItem("theme") === "dark"); } catch {}
+el("theme").onclick = () => {
+  const dark = !document.documentElement.classList.contains("dark");
+  theme(dark);
+  try { localStorage.setItem("theme",dark ? "dark" : "light"); } catch {}
+};
+
+const featured = {
+  "Healthy connection":["world","healthy","See a successful HTTPS request."],
+  "Expired certificate":["cert","partial","See why TLS blocks the connection."],
+  "Hostname missing":["server","failed","See what happens when a name can’t resolve."]
+};
+function card(name,report) {
+  const [icon,color,description] = featured[name] || ["server",report.verdict.status,report.verdict.explanation];
+  const button = node("button",undefined,"card " + color);
+  const art = node("span",undefined,"art");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+  const use = document.createElementNS(svg.namespaceURI,"use");
+  use.setAttribute("href","#" + icon);
+  svg.setAttribute("aria-hidden","true");
+  svg.append(use);
+  art.append(svg,node("b",color === "partial" ? "◷" : states[color][0],"mark"));
+  button.append(art,node("b",name === "Hostname missing" ? "DNS failure" : name),node("p",description));
+  button.onclick = () => {
+    generation++;
+    setBusy(false);
+    showReport(report,name);
+  };
+  return button;
+}
+async function samples() {
+  try {
+    const response = await fetch("./replays.json");
+    if (!response.ok) throw Error();
+    const reports = await response.json();
+    for (const name of Object.keys(featured)) el("featured").append(card(name,reports[name]));
+    for (const [name,report] of Object.entries(reports)) el("scenarios").append(card(name,report));
+  } catch {
+    el("loadError").textContent = "Could not load saved scenarios. Refresh to retry.";
   }
-  await googleReady;
-  if (current !== generation) return;
-  google.accounts.id.initialize({
-    client_id: config.client_id,
-    callback: ({credential}) => {
-      if (mode !== "live") return;
-      token = credential;
-      el("run").disabled = false;
-      el("message").textContent = "Signed in. Enter a hostname to check.";
-    }
-  });
-  el("signin").replaceChildren();
-  google.accounts.id.renderButton(el("signin"), {theme:"outline", size:"large"});
-  el("message").textContent = config.public ? "Sign in with Google to check one public hostname on port 443." : "Sign in and verify control of your enrolled hostname with a DNS TXT record.";
 }
 
+function signOut() {
+  token = "";
+  pendingHost = "";
+  el("account").textContent = "Sign in";
+  el("account").classList.remove("signed");
+  delete el("account").dataset.initial;
+  el("hint").textContent = "Sign in for live checks, or try a sample below.";
+  window.google?.accounts.id.disableAutoSelect();
+}
+function signedIn({credential}) {
+  if (!credential || !el("auth").open) return;
+  token = credential;
+  const host = pendingHost;
+  pendingHost = "";
+  el("auth").close();
+  // Cosmetic initial only. The server verifies the credential on every request.
+  let initial = "✓";
+  try {
+    const payload = credential.split(".")[1].replaceAll("-","+").replaceAll("_","/");
+    const bytes = Uint8Array.from(atob(payload), c => c.charCodeAt(0));
+    const profile = JSON.parse(new TextDecoder().decode(bytes));
+    initial = Array.from(profile.given_name || profile.name || "✓")[0].toUpperCase();
+  } catch { /* A display name is optional. */ }
+  el("account").dataset.initial = initial;
+  el("account").textContent = "Sign out";
+  el("account").classList.add("signed");
+  el("hint").textContent = "Signed in · One hostname per check on port 443";
+  el("message").textContent = "";
+  if (host) startLive(host);
+}
+async function signIn(host = "") {
+  pendingHost = host;
+  const modal = el("auth");
+  modal.showModal();
+  el("authText").textContent = "Loading Google Sign-In…";
+  try {
+    if (!googleReady) {
+      googleReady = (async () => {
+        const response = await fetch("/api/config");
+        if (!response.ok) throw Error();
+        const config = await response.json();
+        if (!config.enabled) throw Error();
+        await new Promise((resolve,reject) => {
+          const script = document.createElement("script");
+          script.src = "https://accounts.google.com/gsi/client";
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.append(script);
+        });
+        google.accounts.id.initialize({client_id:config.client_id,callback:signedIn});
+        google.accounts.id.renderButton(el("signin"),{theme:"outline",size:"large"});
+        return config;
+      })();
+    }
+    const config = await googleReady;
+    el("authText").textContent = config.public ? "Check one public hostname over HTTPS. Requests are rate limited."
+      : "Only enrolled hosts with DNS ownership verification can be checked.";
+  } catch {
+    googleReady = null;
+    el("authText").textContent = "Live sign-in is unavailable. Close this window to explore saved scenarios.";
+  }
+}
+el("account").onclick = () => {
+  if (!token) return signIn();
+  signOut();
+  history.replaceState(null,"","#home");
+  navigate();
+  el("message").textContent = "Signed out of Stack Doctor.";
+};
+function setBusy(value) {
+  busy = value;
+  el("run").disabled = el("hostname").disabled = value;
+  el("progress").hidden = !value;
+}
+function progress(stage) {
+  el("message").textContent = "Checking " + stage + " from the hosted probe…";
+  el("progress").replaceChildren(...["DNS","IP / BGP","TCP","TLS and HTTP"].map(label =>
+    node("span",label,label === stage ? "checking" : "")));
+}
 async function runLive(host, current) {
   const response = await fetch("/api/live/" + encodeURIComponent(host), {
     method: "POST", headers: {Authorization: "Bearer " + token}
   });
   if (!response.ok) {
-    if (response.status === 401) token = "";
+    if (response.status === 401) signOut();
     throw Error((await response.json()).detail || "Live check failed.");
   }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "";
   while (current === generation) {
     const {done,value} = await reader.read();
+    if (current !== generation) return reader.cancel();
     if (done) throw Error("The probe disconnected before completing.");
     pending += value;
     const lines = pending.split("\n");
@@ -90,85 +193,47 @@ async function runLive(host, current) {
       if (current !== generation) return;
       if (event.error) throw Error(event.error);
       if (event.report) return event.report;
-      el("message").textContent = "Checking " + event.stage + " from the hosted probe…";
+      progress(event.stage);
     }
   }
 }
 
-async function setMode(next) {
+
+async function startLive(host) {
+  if (busy) return;
+  if (!token) return signIn(host);
+  if (location.hash !== "#home") history.replaceState(null,"","#home");
+  page("home");
   const current = ++generation;
-  mode = next;
-  token = "";
-  el("hostname").hidden = next !== "live";
-  el("hostname").required = next === "live";
-  el("hostname").disabled = false;
-  el("signin").hidden = next !== "live";
-  el("target").hidden = next === "live";
-  el("targetLabel").htmlFor = next === "live" ? "hostname" : "target";
-  for (const id of ["replay","live"]) el(id).setAttribute("aria-pressed",String(id === next));
-  el("results").hidden = true;
-  el("run").disabled = true;
-  el("target").replaceChildren();
-  el("targetLabel").textContent = next === "live" ? "Approved hostname" : "Replay scenario";
-  el("run").textContent = next === "live" ? "Run diagnosis" : "Run replay";
-  el("message").textContent = "Loading…";
+  el("hostname").value = host;
+  setBusy(true);
+  el("progress").replaceChildren();
+  el("message").textContent = "Starting hosted check…";
   try {
-    let options;
-    if (next === "live") {
-      return await prepareLive(current);
-
-
-    } else {
-      if (!Object.keys(scenarios).length) {
-        const response = await fetch("./replays.json");
-  
-        if (!response.ok) throw Error();
-        scenarios = await response.json();
-      }
-      options = Object.keys(scenarios);
-    }
-    if (current !== generation) return;
-    el("target").replaceChildren(...options.map(name => new Option(name,name)));
-    el("run").disabled = !options.length;
-    el("message").textContent = options.length ? "" : "No live demo hosts are configured. Choose a saved replay.";
-    if (next === "replay" && options.length) render(scenarios[options[0]], "Saved replay");
-  } catch {
-    if (current === generation) el("message").textContent = next === "live" ? "Live service unavailable. Saved replays are available." : "Could not load replay scenarios.";
-  }
-}
-document.querySelector("form").onsubmit = async event => {
-  event.preventDefault();
-  const target = el("target").value, current = ++generation;
-  if (mode === "replay") return render(scenarios[target],"Saved replay");
-  el("run").disabled = true;
-  el("results").hidden = true;
-  el("message").textContent = "Running checks from the hosted probe…";
-  try {
-    el("hostname").disabled = true;
-    const report = await runLive(el("hostname").value.trim().toLowerCase(), current);
-
+    const report = await runLive(host,current);
     if (current === generation) {
-      render(report,"Live run · hosted probe");
       el("message").textContent = "";
+      showReport(report);
     }
   } catch (error) {
     if (current === generation) el("message").textContent = error.message;
   } finally {
-    if (current === generation) {
-      el("run").disabled = !token;
-      el("hostname").disabled = false;
-    }
+    if (current === generation) setBusy(false);
   }
-};
-el("target").onchange = () => { el("results").hidden = true; };
-el("replay").onclick = () => setMode("replay");
-el("live").onclick = () => setMode("live");
-setMode("replay");
-
-
-if (location.hostname.endsWith(".github.io")) {
-  document.querySelector(".modes").hidden = true;
-  el("message").textContent = "";
 }
-
-
+el("search").onsubmit = event => {
+  event.preventDefault();
+  const host = el("hostname").value.trim().toLowerCase();
+  if (!host.includes(".") || /[\s/:?#@\\]/.test(host)) {
+    el("message").textContent = "Enter a hostname such as example.com without a protocol, path or port.";
+    return;
+  }
+  startLive(host);
+};
+if (!staticSite) {
+  el("hosted").hidden = true;
+  el("account").hidden = el("search").hidden = false;
+  signOut();
+}
+navigate();
+samples();
