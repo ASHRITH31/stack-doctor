@@ -18,3 +18,24 @@ open the Playground. Select each layer in each saved report and check the eviden
 Check narrow screens, dark mode, keyboard entry and modal dismissal. Use mocked
 Google sign-in and streamed responses for local UI checks. Production sign-in and
 deployment verification remain separate.
+
+## Stage 8D · Offline browser checks
+
+Use Node 22 or newer and an installed Edge browser. From the repository root,
+install the optional tools once and run these commands in PowerShell.
+
+```powershell
+npm.cmd install --prefix .venv/ui-check --ignore-scripts --no-audit --no-fund playwright-core@1.66.1 axe-core@4.14.1
+$env:NODE_PATH = (Resolve-Path .venv/ui-check/node_modules).Path
+node tests/browser.cjs
+node --test tests/report.test.cjs
+.venv/tools/python.exe -m pytest -q
+```
+
+The browser script serves local files through Playwright request interception.
+It substitutes Google sign-in and the API with fixtures, blocks other page requests
+and does not require a running server. The browser suite is separate from pytest.
+It exercises every replay and layer, light and dark views, keyboard controls,
+mobile evidence focus, sign-out, HTTP 401/429/503, aborted and malformed streams,
+a simulated timeout, navigation during a check and the static replay page.
+The overflow checks use 320, 390, 768, 850, 1024 and 1440 CSS pixels.

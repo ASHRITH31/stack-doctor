@@ -130,3 +130,13 @@
 - Rationale: Validate the deployed flow in a returning browser and distinguish incomplete routing evidence from a connectivity failure.
 - Outcome: Versioned assets restored missing controls after deployment. Verified the expired-certificate replay and a signed-in live check of www.google.com. DNS, TCP and TLS passed, HTTP returned 200, the prefix originated by AS15169 was visible to 323 of 324 peers, and RPKI was unavailable. The dashboard reported Website reachable with partial routing data. Google sign-in was verified only for the test account.
 - Stage commit hash: 5d46f39
+
+## Stage 8D · Quality and public access review
+
+- Date: 2026-12-21
+- Request: Check accessibility, responsiveness, sessions, error recovery, all saved scenarios and public access readiness.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Exercise the actual frontend offline with deterministic identity and transport fixtures, including responses that a hosted proxy can return.
+- Outcome: 56 Python tests passed with two dependency warnings. Four Node report tests passed. Edge covered 11 scenarios, 55 layer selections and six viewport widths. Nine automated accessibility scans reported no violations after fixes. Authentication and failures were simulated. The Render deployment and wider Google access were not changed.
+- Stage commit hash: 576eb77
