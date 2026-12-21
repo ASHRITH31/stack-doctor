@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stack Doctor · Network diagnostics</title>
-  <link rel="stylesheet" href="./style.css?v=a2143a8">
-  <script defer src="./report.js?v=a2143a8"></script>
-  <script defer src="./app.js?v=a2143a8"></script>
+  <link rel="stylesheet" href="./style.css?v=8d1">
+  <script defer src="./report.js?v=8d1"></script>
+  <script defer src="./app.js?v=8d1"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -40,17 +40,18 @@
       <p>Check DNS, routing, TCP, TLS and HTTP to find where a connection breaks.</p>
       <form id="search" hidden>
         <svg aria-hidden="true"><use href="#world"/></svg>
-        <input id="hostname" aria-label="Public hostname" placeholder="Enter a hostname, e.g. example.com" required maxlength="253" autocapitalize="none" spellcheck="false" autocomplete="off">
+        <input id="hostname" aria-describedby="hint message" aria-label="Public hostname" placeholder="Enter a hostname, e.g. example.com" required maxlength="253" autocapitalize="none" spellcheck="false" autocomplete="off">
         <button class="primary" id="run">Run diagnosis <svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </form>
       <a class="primary" id="hosted" href="https://stack-doctor.onrender.com/">Open live diagnostics ↗</a>
       <p class="hint"><svg aria-hidden="true"><use href="#lock"/></svg><span id="hint">Explore saved examples without signing in.</span></p>
-      <div id="progress" hidden></div>
+      <div id="progress" aria-hidden="true" hidden></div>
       <div role="status" id="message"></div>
     </section>
     <section class="wrap samples">
       <div class="between"><h2>Try a sample diagnosis</h2><a href="#playground">View all scenarios ↗</a></div>
       <p>Explore a saved result without signing in.</p>
+      <p id="loading" role="status">Loading sample diagnoses…</p>
       <div class="cards" id="featured"></div>
     </section>
   </div>
@@ -71,16 +72,16 @@
   </section>
   <p id="loadError" class="wrap" role="alert"></p>
 </main>
-<dialog id="info">
+<dialog id="info" aria-labelledby="infoTitle">
   <form method="dialog"><button aria-label="Close">×</button></form>
-  <h2>How it works</h2>
+  <h2 id="infoTitle">How it works</h2>
   <p>Enter one public hostname, such as example.com. Sign in to run a live HTTPS check on port 443, or choose a saved scenario in the Playground.</p>
   <p>The hosted probe resolves DNS, looks up routing data, then checks TCP, TLS and HTTP. A failure can prevent later checks. Missing routing data alone doesn’t mean a site is down.</p>
   <p>Results reflect the probe’s network. Your device may see a different route or response. Select any layer for evidence.</p>
 </dialog>
-<dialog id="auth">
+<dialog id="auth" aria-labelledby="authTitle">
   <form method="dialog"><button aria-label="Close">×</button></form>
-  <h2>Sign in for live checks</h2>
+  <h2 id="authTitle">Sign in for live checks</h2>
   <p id="authText" role="status"></p><div id="signin"></div>
 </dialog>
 </body>

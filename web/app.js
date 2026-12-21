@@ -9,6 +9,7 @@ function node(tag, text, cls) {
 let generation = 0;
 let token = "";
 let busy = false;
+let activeCheck;
 let pendingHost = "";
 let googleReady;
 const staticSite = location.hostname.endsWith(".github.io");
@@ -24,8 +25,13 @@ function page(id) {
   title.tabIndex = -1;
   title.focus({preventScroll:true});
 }
-function navigate() {
+function cancelCheck() {
   generation++;
+  activeCheck?.abort();
+  activeCheck = undefined;
+}
+function navigate() {
+  cancelCheck();
   setBusy(false);
   el("message").textContent = "";
   const id = location.hash.slice(1);
@@ -74,7 +80,7 @@ function card(name,report) {
   art.append(svg,node("b",color === "partial" ? "◷" : states[color][0],"mark"));
   button.append(art,node("b",name === "Hostname missing" ? "DNS failure" : name),node("p",description));
   button.onclick = () => {
-    generation++;
+    cancelCheck();
     setBusy(false);
     showReport(report,name);
   };
@@ -82,17 +88,21 @@ function card(name,report) {
 }
 async function samples() {
   try {
-    const response = await fetch("./replays.json");
+    const response = await fetch("./replays.json",{signal:AbortSignal.timeout(15000)});
     if (!response.ok) throw Error();
     const reports = await response.json();
     for (const name of Object.keys(featured)) el("featured").append(card(name,reports[name]));
     for (const [name,report] of Object.entries(reports)) el("scenarios").append(card(name,report));
   } catch {
     el("loadError").textContent = "Could not load saved scenarios. Refresh to retry.";
+  } finally {
+    el("loading").hidden = true;
   }
 }
 
 function signOut() {
+  for (const id of ["name","source","verdict","detail","layers"]) el(id).replaceChildren();
+  el("again").onclick = null;
   token = "";
   pendingHost = "";
   el("account").textContent = "Sign in";
@@ -130,15 +140,19 @@ async function signIn(host = "") {
   try {
     if (!googleReady) {
       googleReady = (async () => {
-        const response = await fetch("/api/config");
+        const response = await fetch("/api/config",{signal:AbortSignal.timeout(15000)});
         if (!response.ok) throw Error();
         const config = await response.json();
         if (!config.enabled) throw Error();
         await new Promise((resolve,reject) => {
           const script = document.createElement("script");
           script.src = "https://accounts.google.com/gsi/client";
-          script.onload = resolve;
-          script.onerror = reject;
+          const timer = setTimeout(() => {
+            script.remove();
+            reject(Error("Google Sign-In timed out."));
+          },15000);
+          script.onload = () => { clearTimeout(timer); resolve(); };
+          script.onerror = () => { clearTimeout(timer); reject(Error("Sign-in failed.")); };
           document.head.append(script);
         });
         google.accounts.id.initialize({client_id:config.client_id,callback:signedIn});
@@ -157,6 +171,7 @@ async function signIn(host = "") {
 el("account").onclick = () => {
   if (!token) return signIn();
   signOut();
+  el("hostname").value = "";
   history.replaceState(null,"","#home");
   navigate();
   el("message").textContent = "Signed out of Stack Doctor.";
@@ -171,14 +186,19 @@ function progress(stage) {
   el("progress").replaceChildren(...["DNS","IP / BGP","TCP","TLS and HTTP"].map(label =>
     node("span",label,label === stage ? "checking" : "")));
 }
-async function runLive(host, current) {
+async function runLive(host, current, signal) {
   const response = await fetch("/api/live/" + encodeURIComponent(host), {
-    method: "POST", headers: {Authorization: "Bearer " + token}
+    signal, method: "POST", headers: {Authorization: "Bearer " + token}
   });
+  if (current !== generation) return;
   if (!response.ok) {
     if (response.status === 401) signOut();
-    throw Error((await response.json()).detail || "Live check failed.");
+    const error = await response.json().catch(() => null);
+    if (typeof error?.detail === "string" && error.detail) throw Error(error.detail);
+    if (response.status === 401) throw Error("Session expired. Sign in again.");
+    throw Error("Live check unavailable (HTTP " + response.status + "). Try again later.");
   }
+  if (!response.body) throw Error("No diagnosis returned. Please retry.");
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let pending = "";
   while (current === generation) {
@@ -209,16 +229,28 @@ async function startLive(host) {
   setBusy(true);
   el("progress").replaceChildren();
   el("message").textContent = "Starting hosted check…";
+  const controller = new AbortController();
+  activeCheck = controller;
+  const timeout = setTimeout(() => controller.abort(),60000);
   try {
-    const report = await runLive(host,current);
+    const report = await runLive(host,current,controller.signal);
     if (current === generation) {
       el("message").textContent = "";
       showReport(report);
     }
   } catch (error) {
-    if (current === generation) el("message").textContent = error.message;
+    if (current !== generation) return;
+    let message = error.message;
+    if (controller.signal.aborted) message = "The check timed out. Try again in a minute.";
+    else if (error instanceof SyntaxError) message = "The service returned an incomplete report. Try again later.";
+    else if (error instanceof TypeError) message = "Could not reach the diagnostic service. Check your connection and retry.";
+    el("message").textContent = message;
   } finally {
-    if (current === generation) setBusy(false);
+    clearTimeout(timeout);
+    if (current === generation) {
+      activeCheck = undefined;
+      setBusy(false);
+    }
   }
 }
 el("search").onsubmit = event => {

@@ -3,7 +3,7 @@
 :root {
   --ink:#08132e; --text:#46516a; --blue:#204df4; --line:#d5dff2;
   --paper:#fff; --bg:#f5f8ff; --wash:#eaf0ff; --fade:#e6f2ff;
-  --green:#008955; --amber:#a55700; --red:#c93337; --muted:#65728c;
+  --green:#007447; --amber:#914700; --red:#c93337; --muted:#556582;
   font:17px/1.48 "Segoe UI",Arial,sans-serif; color:var(--ink); background:var(--bg);
 }
 .dark {
@@ -21,6 +21,12 @@ a:hover,button:where(:not(.card,.layer)):hover,summary:hover,[aria-current] { co
 button:disabled { opacity:.65; cursor:wait }
 :focus-visible { outline:3px solid var(--blue); outline-offset:4px }
 h1:focus,#detail:focus { outline:none }
+#detail:focus-visible { outline:2px solid var(--blue) }
+#message { overflow-wrap:anywhere }
+#loadError { padding-bottom:1rem }
+#loadError:empty { display:none }
+#signin { overflow:auto }
+#progress .checking { text-decoration:underline; text-underline-offset:4px }
 svg { width:1.3em; height:1.3em; fill:none; stroke:currentColor; stroke-linejoin:round; stroke-linecap:round; stroke-width:1.8; flex:none }
 .wrap { width:min(92%,1330px); margin:auto }
 .bar,.brand,.tools,nav,.primary,.between,.host,.hint,.eyebrow,#search,#progress { display:flex; align-items:center; gap:1rem }
@@ -120,7 +126,7 @@ details { margin-top:1rem; font-size:.9rem }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:350px; overflow:auto; background:var(--bg); padding:1rem; border-radius:10px }
 dialog { width:min(92%,480px); color:var(--ink) }
 dialog::backdrop { background:#08132e66; backdrop-filter:blur(4px) }
-dialog button { float:right; font-size:1.6rem; line-height:1; padding:.25rem }
+dialog form button { min-width:40px; min-height:40px; float:right; font-size:1.6rem; line-height:1; padding:.25rem }
 dialog p { margin:1rem 0 }
 @keyframes enter { from { opacity:0; transform:translateY(7px) } }
 @media(max-width:1000px) {
