@@ -140,3 +140,13 @@
 - Rationale: Exercise the actual frontend offline with deterministic identity and transport fixtures, including responses that a hosted proxy can return.
 - Outcome: 56 Python tests passed with two dependency warnings. Four Node report tests passed. Edge covered 11 scenarios, 55 layer selections and six viewport widths. Nine automated accessibility scans reported no violations after fixes. Authentication and failures were simulated. The Render deployment and wider Google access were not changed.
 - Stage commit hash: 576eb77
+
+## Stage 8E · Release verification
+
+- Date: 2026-12-21
+- Request: Deploy the quality fixes, verify production functionality and review public access and service-wide limits on the free plan.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Verify the deployed controls, session recovery and real HTTPS report separately from the saved scenarios.
+- Outcome: Render deployed 39b2980. Verified 11 listed scenarios, the 404 replay, hostname validation and a signed-in www.youtube.com report with all five layers passing. Google remained in Testing. The service has per-account and destination cooldowns but lacks an aggregate concurrency cap.
+- Stage commit hash: 39b2980
