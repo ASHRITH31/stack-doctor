@@ -120,3 +120,13 @@
 - Rationale: Reuse existing reports, authentication and transport controls while making saved examples easy to explore.
 - Outcome: 56 pytest checks passed with two dependency warnings. Four Node tests passed. Local Edge checks covered 11 replays, 55 layer selections, widths from 320 to 1440 pixels, theme switching, static mode, mocked identity, a simulated streamed report and HTTP 401. No production login was exercised in this stage.
 - Stage commit hash: a2143a8
+
+## Stage 8C · Production integration
+
+- Date: 2026-12-21
+- Request: Connect the redesigned frontend to the hosted backend and verify Google sign-in and a real hostname check.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Validate the deployed flow in a returning browser and distinguish incomplete routing evidence from a connectivity failure.
+- Outcome: Versioned assets restored missing controls after deployment. Verified the expired-certificate replay and a signed-in live check of www.google.com. DNS, TCP and TLS passed, HTTP returned 200, the prefix originated by AS15169 was visible to 323 of 324 peers, and RPKI was unavailable. The dashboard reported Website reachable with partial routing data. Google sign-in was verified only for the test account.
+- Stage commit hash: 5d46f39
