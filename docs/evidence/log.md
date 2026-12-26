@@ -150,3 +150,13 @@
 - Rationale: Verify the deployed controls, session recovery and real HTTPS report separately from the saved scenarios.
 - Outcome: Render deployed 39b2980. Verified 11 listed scenarios, the 404 replay, hostname validation and a signed-in www.youtube.com report with all five layers passing. Google remained in Testing. The service has per-account and destination cooldowns but lacks an aggregate concurrency cap.
 - Stage commit hash: 39b2980
+
+## Research step 2 · Local client and worker
+
+- Date: 2026-12-26
+- Request: Implement a small two-process exchange with correlated observations and tests.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Use standard-library HTTP on loopback to observe both endpoints independently before introducing a coordinator or Docker.
+- Outcome: One local run verified HTTP 200, the echoed request ID and greeting in 9.0174 ms. Reply preparation measured 0.001 ms. These are single observations. Offline pytest passed 61 tests with one opt-in skip and two existing dependency warnings. All six research tests passed with local sockets enabled. Production code and deployment configuration were unchanged.
+- Stage commit hash: 926dabd
