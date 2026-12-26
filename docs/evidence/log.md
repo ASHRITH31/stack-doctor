@@ -160,3 +160,13 @@
 - Rationale: Use standard-library HTTP on loopback to observe both endpoints independently before introducing a coordinator or Docker.
 - Outcome: One local run verified HTTP 200, the echoed request ID and greeting in 9.0174 ms. Reply preparation measured 0.001 ms. These are single observations. Offline pytest passed 61 tests with one opt-in skip and two existing dependency warnings. All six research tests passed with local sockets enabled. Production code and deployment configuration were unchanged.
 - Stage commit hash: 926dabd
+
+## Research step 2B · Public research replay
+
+- Date: 2026-12-26
+- Request: Incorporate the recorded client and worker exchange into the website.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Replay the captured observations in the browser so visitors can inspect one exchange without executing local experiments on the server.
+- Outcome: 61 offline Python tests passed with one opt-in skip and two dependency warnings. Four Node tests passed. Edge checked six widths, the timeline, dark mode, navigation, existing reports and accessibility with no automated findings. Verified the published GitHub Pages replay through response verification at 390 px. Render still served the previous version. No server or deployment configuration changes.
+- Stage commit hash: 5074a56
