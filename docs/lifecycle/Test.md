@@ -39,3 +39,18 @@ It exercises every replay and layer, light and dark views, keyboard controls,
 mobile evidence focus, sign-out, HTTP 401/429/503, aborted and malformed streams,
 a simulated timeout, navigation during a check and the static replay page.
 The overflow checks use 320, 390, 768, 850, 1024 and 1440 CSS pixels.
+
+## Research step 2 · Client and worker
+
+Run python -m pytest for offline checks using a mock HTTP connection.
+The client rejects a wrong status, missing or mismatched ID, or wrong body.
+To include the real loopback test in PowerShell, run the following from
+the repository root with the project Python environment active.
+
+~~~powershell
+$env:STACKDOCTOR_LOOPBACK = "1"
+try { python -m pytest research/tests } finally { Remove-Item Env:STACKDOCTOR_LOOPBACK }
+~~~
+
+The loopback test checks the shared ID and each process's own event order.
+It makes no timing threshold or global log ordering assumption.

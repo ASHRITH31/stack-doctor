@@ -27,3 +27,26 @@ The dashboard labels a successful HTTPS response as reachable when missing routi
 observations are the only concern. Explicit warnings and failed checks retain priority.
 The map illustrates the product and does not represent measured routes. The interface
 does not assume the server's region. API and CLI verdicts are unchanged.
+
+## Research step 2 · A local HTTP exchange
+
+From the repository root run `python -m research.client` with Python 3.11.
+The client starts a separate worker. A private pipe carries the temporary
+port number once the worker is listening. The greeting travels over HTTP
+on a TCP connection to 127.0.0.1. Both processes exit after one exchange.
+No external service, Docker image or additional package is needed.
+
+Follow one request ID through the JSON lines printed to the terminal.
+The client sends GET /hello with a fresh X-Request-ID header. The worker
+echoes that ID. A successful local write only tells us the worker passed
+the reply to its socket. The client independently checks HTTP 200, the
+matching ID and the exact greeting before reporting success.
+
+UTC timestamps label events. Each process measures durations with its
+own monotonic timer. The client times connection setup through reading
+the body. The worker times only preparing a fixed byte string, which may
+take less than a clock tick. The difference also includes HTTP handling,
+logging and scheduling. It cannot establish network latency.
+
+This loopback exercise demonstrates correlation on one machine. It does
+not isolate faults or measure a remote network. No production code calls it.
