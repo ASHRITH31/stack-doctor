@@ -50,3 +50,11 @@ logging and scheduling. It cannot establish network latency.
 
 This loopback exercise demonstrates correlation on one machine. It does
 not isolate faults or measure a remote network. No production code calls it.
+
+## Research step 2B · Website replay
+
+Open #research to inspect one recorded local exchange from step 2.
+The diagram and timeline advance through the five captured events at an
+illustrative pace. Select either process or an event to stop and inspect it.
+The site uses the captured UTC readings, monotonic durations and UUID.
+Playback never launches a process or sends a diagnostic request.

@@ -34,7 +34,7 @@ async function check(browser) {
       return reply(route);
     }
     const file = path.basename(url.pathname) || "index.html";
-    if (!["index.html","report.js","app.js","style.css","map.svg","replays.json"].includes(file)) return route.abort();
+    if (!["index.html","report.js","app.js","lab.js","lab.css","style.css","map.svg","replays.json"].includes(file)) return route.abort();
     return route.fulfill({path:path.join(__dirname,"../web",file)});
   });
   const click = selector => page.locator(selector).click();
@@ -57,6 +57,23 @@ async function check(browser) {
   await visible("#featured button:first-child");
   await sizes();
   await audit("home");
+  await click("#labLink");
+  await sizes();
+  await audit("research");
+  await click("#replayLab");
+  await visible('[data-flight="out"]');
+  await click("#workerNode");
+  assert.match(await page.innerText("#labNote"),/Request received/);
+  assert.equal(await page.innerText("#replayLab"),"Replay exchange");
+  await click("#clientNode");
+  await click("#labSteps li:nth-child(4) button");
+  assert.match(await page.innerText("#labNote"),/confirm delivery/);
+  await click("#theme");
+  await page.setViewportSize({width:320,height:740});
+  await click(".labFlow details:last-child summary");
+  await audit("mobile dark research");
+  await click("#theme");
+  await click("#diagnose");
   await page.setViewportSize({width:320,height:640});
   await audit("mobile home");
   await click("#about");
@@ -162,6 +179,13 @@ async function check(browser) {
   await visible("#featured button:first-child");
   assert(await page.isHidden("#search"));
   assert(await page.isVisible("#hosted"));
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.goto("https://demo.github.io/#research");
+  assert.equal(await page.evaluate(() => scrollY),0);
+  await click("#replayLab");
+  await visible('[data-flight="back"]');
+  await visible('#labSteps li:last-child [aria-pressed="true"]');
+  assert.match(await page.innerText("#labNote"),/exchange succeeded/);
   assert.deepEqual(errors,[]);
   assert.deepEqual(issues,[]);
   console.log("Session, keyboard, HTTP errors, interrupted stream, static mode and accessibility checks passed");

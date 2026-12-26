@@ -15,11 +15,12 @@ let googleReady;
 const staticSite = location.hostname.endsWith(".github.io");
 
 function page(id) {
-  for (const key of ["home","playground","results"]) el(key).hidden = id !== key;
-  for (const [link,key] of [["diagnose","home"],["play","playground"]]) {
+  for (const key of ["home","playground","results","research"]) el(key).hidden = id !== key;
+  for (const [link,key] of [["diagnose","home"],["play","playground"],["labLink","research"]]) {
     if (id === key || (id === "results" && el("back").hash === "#" + key)) el(link).setAttribute("aria-current","page");
     else el(link).removeAttribute("aria-current");
   }
+  if (id !== "research") window.stopLabReplay?.();
   window.scrollTo(0,0);
   const title = el(id).querySelector("h1");
   title.tabIndex = -1;
@@ -36,7 +37,7 @@ function navigate() {
   el("message").textContent = "";
   const id = location.hash.slice(1);
   if (id === "report" && !el("results").hidden) return;
-  page(id === "playground" ? id : "home");
+  page(["playground","research"].includes(id) ? id : "home");
 }
 function showReport(report,sample) {
   history.pushState(null,"","#report");

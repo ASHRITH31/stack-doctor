@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Stack Doctor · Network diagnostics</title>
-  <link rel="stylesheet" href="./style.css?v=8d1">
-  <script defer src="./report.js?v=8d1"></script>
-  <script defer src="./app.js?v=8d1"></script>
+  <link rel="stylesheet" href="./style.css?v=lab1">
+  <script defer src="./report.js?v=lab1"></script>
+  <link rel="stylesheet" href="./lab.css?v=1">
+  <script defer src="./lab.js?v=1"></script>
+  <script defer src="./app.js?v=lab1"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -23,6 +25,7 @@
     <nav aria-label="Main">
       <a href="#home" id="diagnose">Diagnose</a>
       <a href="#playground" id="play">Playground</a>
+      <a href="#research" id="labLink">Research Lab</a>
       <button id="about">How it works</button>
     </nav>
     <div class="tools">
@@ -58,6 +61,45 @@
   <section id="playground" class="wrap page" hidden>
     <h1>Playground</h1><p>Explore saved checks on fictional hosts. No live requests are made.</p>
     <div class="cards" id="scenarios"></div>
+  </section>
+  <section class="wrap page" id="research" hidden>
+    <div class="between">
+      <div><h1>Research Lab</h1><p>Follow one HTTP request between two local processes.</p></div>
+      <button class="primary" id="replayLab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l13 8-13 8z" fill="currentColor"/></svg>Replay exchange</button>
+    </div>
+    <div class="labGrid">
+      <div class="panel labFlow">
+        <div class="between"><h2>Client to worker</h2><span class="recorded">Recorded run</span></div>
+        <div class="diagram" aria-label="Select a process to inspect its first event">
+          <button id="clientNode"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="7" width="36" height="26" rx="4"/><path d="M2 39h44M14 16l5 4-5 4m10 0h8"/></svg>Client</button>
+          <div class="traffic">
+            <span>GET /hello</span><div class="lane outbound"></div>
+            <div class="lane inbound"></div><span>200 OK</span>
+          </div>
+          <button id="workerNode"><svg aria-hidden="true"><use href="#server"/></svg>Worker</button>
+        </div>
+        <strong id="labStage" aria-hidden="true"></strong>
+        <div class="metrics">
+          <div>Response time<strong>9.0174 <small>ms</small></strong></div>
+          <div>Reply prep<strong>0.001 <small>ms</small></strong></div>
+          <div>HTTP status<strong>200 OK</strong></div>
+        </div>
+        <details><summary>Where did the other 9.0164 ms go?</summary>
+          <p>The client timed connection setup through reading the reply. The worker timed only preparing a fixed greeting. The remaining time includes TCP setup, HTTP handling, logging and scheduling. We need more measurements to isolate network delay.</p>
+        </details>
+        <details><summary>Inspect the request ID</summary>
+          <p>The worker echoed the client’s X-Request-ID header. All five events share this identifier.</p>
+          <code>e31b0db1-9ded-4ab5-8d2d-6f61004541b6</code>
+        </details>
+      </div>
+      <section class="panel labEvents">
+        <h2>Event timeline</h2>
+        <p>26 Dec 2026 · UTC · Select an event</p>
+        <ol id="labSteps"></ol>
+        <div class="labNote" role="status" id="labNote"></div>
+      </section>
+    </div>
+    <p class="labCaption">One recorded loopback exchange. Playback is slowed for clarity. No live requests are sent.</p>
   </section>
   <section id="results" class="wrap page" hidden>
     <div class="between">
