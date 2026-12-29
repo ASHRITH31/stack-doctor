@@ -180,3 +180,13 @@
 - Rationale: Add a direct way for a visitor to reproduce the local experiment and inspect their own request ID and timings.
 - Outcome: Added a copyable Python command and tested its interaction. Browser checks passed at six widths with no automated accessibility findings. Node report tests passed. Python suite passed 61 tests with one opt-in skip and two dependency warnings.
 - Stage commit hash: f0a3f1a
+
+## Research step 2B · Published script cache refresh
+
+- Date: 2026-12-26
+- Request: Continue Step 2B and list the developments.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Ensure visitors who previously opened the Research Lab load the updated copy-command handler.
+- Outcome: Bumped the lab script cache tag. Rechecked the published page and confirmed its v2 tag and run instructions. Python suite passed 61 tests with one opt-in skip and two dependency warnings. Browser suite passed with no automated accessibility findings.
+- Stage commit hash: 1095eed
