@@ -58,3 +58,8 @@ The diagram and timeline advance through the five captured events at an
 illustrative pace. Select either process or an event to stop and inspect it.
 The site uses the captured UTC readings, monotonic durations and UUID.
 Playback never launches a process or sends a diagnostic request.
+
+The Research Lab links the replay to the local command
+python -m research.client. Each execution creates a fresh request ID
+and timing values, so the terminal output can be compared with the
+recorded sample. The website page itself only replays the saved run.

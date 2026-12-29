@@ -99,6 +99,12 @@
         <div class="labNote" role="status" id="labNote"></div>
       </section>
     </div>
+    <section class="panel reproduce" aria-labelledby="runTitle">
+      <h2 id="runTitle">Run your own exchange</h2>
+      <p>From the Stack Doctor repository root, with Python 3.11 available:</p>
+      <div class="runCommand"><code id="runCommand">python -m research.client</code><button id="copyCommand" type="button">Copy command</button></div>
+      <p id="copyStatus" class="copyStatus" role="status" aria-live="polite">Your run will have a new request ID and timings.</p>
+    </section>
     <p class="labCaption">One recorded loopback exchange. Playback is slowed for clarity. No live requests are sent.</p>
   </section>
   <section id="results" class="wrap page" hidden>

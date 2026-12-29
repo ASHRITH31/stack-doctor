@@ -44,6 +44,14 @@
   get("clientNode").onclick = () => select(0);
   get("workerNode").onclick = () => select(1);
   play.onclick = () => timer === undefined ? select(0,true) : stop();
+  get("copyCommand").onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(get("runCommand").textContent);
+      get("copyStatus").textContent = "Copied. Run it from the repository root.";
+    } catch {
+      get("copyStatus").textContent = "Copy is unavailable. Select the command and copy it manually.";
+    }
+  };
   window.stopLabReplay = stop;
   select(4);
 })();

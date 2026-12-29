@@ -19,6 +19,11 @@ const signInMock = `window.google = {accounts:{id:{
 async function check(browser) {
   const page = await browser.newPage({reducedMotion:"reduce", serviceWorkers:"block"});
   page.setDefaultTimeout(4500);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{
+      writeText:async value => { window.__copiedCommand = value; }
+    }});
+  });
   const errors = [], issues = [];
   page.on("pageerror", err => errors.push(err.message));
   let reply, checks = 0, unavailable = false;
@@ -58,6 +63,10 @@ async function check(browser) {
   await sizes();
   await audit("home");
   await click("#labLink");
+  await click("#copyCommand");
+  await visible("#copyStatus");
+  assert.equal(await page.evaluate(() => window.__copiedCommand),"python -m research.client");
+  assert.match(await page.innerText("#copyStatus"),/Copied/);
   await sizes();
   await audit("research");
   await click("#replayLab");
