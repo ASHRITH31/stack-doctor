@@ -170,3 +170,13 @@
 - Rationale: Replay the captured observations in the browser so visitors can inspect one exchange without executing local experiments on the server.
 - Outcome: 61 offline Python tests passed with one opt-in skip and two dependency warnings. Four Node tests passed. Edge checked six widths, the timeline, dark mode, navigation, existing reports and accessibility with no automated findings. Verified the published GitHub Pages replay through response verification at 390 px. Render still served the previous version. No server or deployment configuration changes.
 - Stage commit hash: 5074a56
+
+## Research step 2B · Local run instructions
+
+- Date: 2026-12-26
+- Request: Continue the Research Lab development and summarize the developments.
+- Model: Astra (user selection)
+- Reasoning effort: Medium (user selection)
+- Rationale: Add a direct way for a visitor to reproduce the local experiment and inspect their own request ID and timings.
+- Outcome: Added a copyable Python command and tested its interaction. Browser checks passed at six widths with no automated accessibility findings. Node report tests passed. Python suite passed 61 tests with one opt-in skip and two dependency warnings.
+- Stage commit hash: f0a3f1a
